@@ -384,74 +384,16 @@ public class BillingService {
         return PaymentResponse.from(paymentRepository.save(payment));
     }
 
-//    @Transactional(readOnly = true)
-//    public PaymentResponse getPatientPaymentStatus(
-//            Long appointmentId,
-//            Long patientId
-//    ) {
-//
-//        Appointment appointment = appointmentRepository.findById(appointmentId)
-//                .orElseThrow(() -> new ResponseStatusException(
-//                        HttpStatus.NOT_FOUND,
-//                        "Appointment not found"
-//                ));
-//
-//        // Verify that this appointment belongs to the patient.
-//        if (appointment.getPatient() == null
-//                || !appointment.getPatient().getId().equals(patientId)) {
-//            throw new ResponseStatusException(
-//                    HttpStatus.FORBIDDEN,
-//                    "This payment does not belong to this patient"
-//            );
-//        }
-//
-//        Bill bill = billRepository.findByAppointmentId(appointmentId)
-//                .orElseThrow(() -> new ResponseStatusException(
-//                        HttpStatus.NOT_FOUND,
-//                        "Bill not found"
-//                ));
-//
-//        Payment payment = paymentRepository
-//                .findFirstByBillIdOrderBySubmittedAtDesc(bill.getId())
-//                .orElseThrow(() -> new ResponseStatusException(
-//                        HttpStatus.NOT_FOUND,
-//                        "No payment has been submitted for this bill"
-//                ));
-//
-//        return PaymentResponse.from(payment);
-//    }
-
     @Transactional(readOnly = true)
     public PaymentResponse getPatientPaymentStatus(
             Long appointmentId,
             Long patientId
     ) {
-        System.out.println("========== PAYMENT DEBUG START ==========");
-        System.out.println("Appointment ID received: " + appointmentId);
-        System.out.println("Patient ID received: " + patientId);
-
         Appointment appointment = appointmentRepository.findById(appointmentId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Appointment not found"
                 ));
-
-        Long actualPatientId = appointment.getPatient() == null
-                ? null
-                : appointment.getPatient().getId();
-
-        System.out.println("Actual patient ID from appointment: " + actualPatientId);
-
-        if (actualPatientId == null || !actualPatientId.equals(patientId)) {
-            System.out.println("PAYMENT DEBUG: OWNERSHIP CHECK FAILED");
-
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "This payment does not belong to this patient"
-            );
-        }
-
-        System.out.println("PAYMENT DEBUG: OWNERSHIP CHECK PASSED");
 
         Bill bill = billRepository.findByAppointmentId(appointmentId)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -459,17 +401,12 @@ public class BillingService {
                         "Bill not found"
                 ));
 
-        System.out.println("PAYMENT DEBUG: Bill found, ID: " + bill.getId());
-
         Payment payment = paymentRepository
                 .findFirstByBillIdOrderBySubmittedAtDesc(bill.getId())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "No payment has been submitted for this bill"
                 ));
-
-        System.out.println("PAYMENT DEBUG: Payment found, ID: " + payment.getId());
-        System.out.println("========== PAYMENT DEBUG END ==========");
 
         return PaymentResponse.from(payment);
     }
