@@ -14,7 +14,12 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/doctors")
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(
+        originPatterns = {
+                "http://localhost:5173",
+                "https://*.vercel.app"
+        }
+)
 public class DoctorController {
 
     private final AppointmentService appointmentService;

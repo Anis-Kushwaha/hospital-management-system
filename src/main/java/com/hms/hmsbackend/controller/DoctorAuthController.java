@@ -11,7 +11,12 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth/doctor")
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(
+        originPatterns = {
+                "http://localhost:5173",
+                "https://*.vercel.app"
+        }
+)
 public class DoctorAuthController {
     private DoctorAuthService doctorAuthService;
 

@@ -9,7 +9,12 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/patient/payments")
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(
+        originPatterns = {
+                "http://localhost:5173",
+                "https://*.vercel.app"
+        }
+)
 public class PaymentController {
 
     private final BillingService billingService;

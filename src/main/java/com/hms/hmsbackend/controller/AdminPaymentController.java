@@ -12,7 +12,12 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/admin/payments")
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(
+        originPatterns = {
+                "http://localhost:5173",
+                "https://*.vercel.app"
+        }
+)
 public class AdminPaymentController {
 
     private final PaymentService paymentService;
