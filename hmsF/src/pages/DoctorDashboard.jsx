@@ -12,24 +12,16 @@ import {
 import { useNavigate } from "react-router-dom";
 
 import "../DoctorDashboard.css";
-
 import DoctorNavbar from "../components/Doctor/DoctorNavbar";
-
 import WelcomeSection from "../components/Doctor/WelcomeSection";
-
 import StatsGrid from "../components/Doctor/StatsGrid";
-
 import EmergencySection from "../components/Doctor/EmergencySection";
-
 import SidePanel from "../components/Doctor/SidePanel";
-
 import PatientDrawer from "../components/Doctor/PatientDrawer";
-
 import Toast from "../components/Doctor/Toast";
-
 import AssignedAppointments from "../components/Doctor/AssignedAppointments";
-
-const API_URL = "http://localhost:8080/api";
+import DoctorAvailability from "../components/Doctor/DoctorAvailability";
+import { apiFetch } from "./../utils/api";
 
 const AVAILABLE_TESTS = [
   { id: "blood", label: "Blood Test", icon: FiDroplet },
@@ -149,8 +141,6 @@ function DoctorDashboard() {
 
   const [doctor, setDoctor] = useState(null);
 
-  const [isAvailable, setIsAvailable] = useState(true);
-
   const [showNotifications, setShowNotifications] = useState(false);
 
   const [patients, setPatients] = useState([]);
@@ -232,9 +222,7 @@ function DoctorDashboard() {
       try {
         setAppointmentsLoading(true);
 
-        const response = await fetch(
-          `${API_URL}/doctors/${doctor.id}/appointments`,
-        );
+        const response = await apiFetch(`/doctors/${doctor.id}/appointments`);
 
         if (!response.ok) {
           throw new Error("Failed to fetch assigned appointments");
@@ -277,9 +265,8 @@ function DoctorDashboard() {
     }
 
     try {
-      const response = await fetch(
-        `${API_URL}/doctors/${doctor.id}/appointments/${appointmentId}/status?status=${newStatus}`,
-
+      const response = await apiFetch(
+        `/doctors/${doctor.id}/appointments/${appointmentId}/status?status=${newStatus}`,
         { method: "PUT" },
       );
 
@@ -325,8 +312,8 @@ function DoctorDashboard() {
     setConsultationLoading(true);
 
     try {
-      const response = await fetch(
-        `${API_URL}/doctors/${doctor.id}/appointments/${patient.id}/consultation`,
+      const response = await apiFetch(
+        `/doctors/${doctor.id}/appointments/${patient.id}/consultation`,
       );
 
       if (!response.ok) {
@@ -395,8 +382,8 @@ function DoctorDashboard() {
     setConsultationSaving(true);
 
     try {
-      const response = await fetch(
-        `${API_URL}/doctors/${doctor.id}/appointments/${selectedPatient.id}/consultation`,
+      const response = await apiFetch(
+        `/doctors/${doctor.id}/appointments/${selectedPatient.id}/consultation`,
         {
           method: "PUT",
           headers: {
@@ -729,8 +716,6 @@ function DoctorDashboard() {
     <div className="dd-root">
       <DoctorNavbar
         VitalLine={VitalLine}
-        isAvailable={isAvailable}
-        setIsAvailable={setIsAvailable}
         unreadNotifications={unreadNotifications}
         showNotifications={showNotifications}
         setShowNotifications={setShowNotifications}
@@ -744,9 +729,10 @@ function DoctorDashboard() {
           todayLabel={todayLabel}
           DOCTOR={doctorProfile}
           greeting={greeting}
-          isAvailable={isAvailable}
           VitalLine={VitalLine}
         />
+
+        {doctor?.id && <DoctorAvailability doctorId={doctor.id} />}
 
         <StatsGrid
           totalToday={totalToday}

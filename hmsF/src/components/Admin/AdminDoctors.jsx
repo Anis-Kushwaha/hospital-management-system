@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from "react";
 
+import AvailabilityRequests from "./AvailabilityRequests";
+import { apiFetch } from "../../utils/api";
+
 const AdminDoctors = () => {
   const [doctors, setDoctors] = useState([]);
 
@@ -9,7 +12,7 @@ const AdminDoctors = () => {
 
   const fetchDoctors = async () => {
     try {
-      const response = await fetch("http://localhost:8080/api/admin/doctors");
+const response = await apiFetch("/admin/doctors");
 
       if (!response.ok) {
         throw new Error("Failed to fetch doctors");
@@ -33,7 +36,7 @@ const AdminDoctors = () => {
 
         <span className="doctor-count">Total Doctors: {doctors.length}</span>
       </div>
-
+      <AvailabilityRequests />
       <div className="doctors-table-wrapper">
         <table className="doctors-table">
           <thead>
@@ -82,6 +85,7 @@ const AdminDoctors = () => {
                     </span>
                   </td>
                 </tr>
+                
               ))
             ) : (
               <tr>

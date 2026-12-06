@@ -1156,3 +1156,797 @@
   .pd-hero-vitals { padding: 14px 16px; gap: 16px; }
 }
  
+
+/* Patient Medical Records */
+
+.pd-consultation-record {
+  grid-column: 1 / -1;
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid #e5eaf0;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.pd-record-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+  color: #245b9e;
+  font-weight: 600;
+}
+
+.pd-record-heading h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.pd-medical-record-item {
+  margin-top: 14px;
+}
+
+.pd-medical-record-item > p {
+  margin: 5px 0 0;
+  color: #374151;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pd-medical-list {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  color: #374151;
+}
+
+.pd-medical-list li {
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+
+.pd-medical-list li p {
+  margin: 3px 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.pd-medical-record-item .pd-detail-label {
+  display: block;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+/* ─── PATIENT DASHBOARD SUMMARY ───────────────────── */
+
+.pd-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.pd-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 18px 15px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  min-width: 0;
+  transition: var(--transition);
+}
+
+.pd-summary-card:hover {
+  transform: translateY(-3px);
+  border-color: #c2d8ff;
+}
+
+.pd-summary-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--blue-soft);
+  border-radius: 12px;
+  font-size: 20px;
+}
+
+.pd-summary-card p {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.pd-summary-card h3 {
+  color: var(--text-h);
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* ─── MEDICAL TESTS ───────────────────────────────── */
+
+.pd-test-count {
+  min-width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--blue-soft);
+  color: var(--blue);
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.pd-test-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pd-test-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px;
+  background: #fafbff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.pd-test-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--blue-soft);
+  border-radius: 10px;
+  font-size: 19px;
+}
+
+.pd-test-info {
+  min-width: 0;
+}
+
+.pd-test-info h4 {
+  color: var(--text-h);
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.pd-test-info p {
+  color: var(--text-muted);
+  font-size: 11px;
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+
+.pd-test-info span {
+  display: inline-block;
+  margin-top: 7px;
+  padding: 3px 8px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.pd-empty-state {
+  padding: 20px 12px;
+  text-align: center;
+  background: #fafbff;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.pd-empty-state > span {
+  display: block;
+  font-size: 28px;
+  margin-bottom: 9px;
+}
+
+.pd-empty-state p {
+  color: var(--text-h);
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.pd-empty-state small,
+.pd-empty-text {
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* ─── RESPONSIVE SUMMARY ──────────────────────────── */
+
+@media (max-width: 1100px) {
+  .pd-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .pd-summary-grid {
+    gap: 10px;
+  }
+
+  .pd-summary-card {
+    padding: 13px 10px;
+    gap: 9px;
+  }
+
+  .pd-summary-icon {
+    width: 34px;
+    height: 34px;
+    font-size: 17px;
+  }
+
+  .pd-summary-card p {
+    font-size: 10px;
+  }
+
+  .pd-summary-card h3 {
+    font-size: 21px;
+  }
+}
+
+
+/* =========================================
+   MEDICARE PLUS — PAYMENT EXPERIENCE
+========================================= */
+
+.pd-payment-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 22px;
+}
+
+/* Bill collection */
+.pd-bills-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.pd-single-bill {
+  position: relative;
+  padding: 22px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.055);
+  transition: border-color 0.25s ease, transform 0.25s ease,
+    background 0.25s ease;
+}
+
+.pd-single-bill:hover {
+  transform: translateY(-3px);
+  border-color: rgba(147, 197, 253, 0.45);
+  background: rgba(255, 255, 255, 0.085);
+}
+
+/* Bill heading */
+.pd-bill-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pd-bill-heading h4 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 9px 0 18px;
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* Status labels */
+.pd-payment-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 12px;
+  border: 1px solid transparent;
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.35px;
+  text-transform: uppercase;
+}
+
+.pd-payment-status.not_submitted {
+  color: #ffd58a;
+  background: rgba(245, 158, 11, 0.13);
+  border-color: rgba(245, 158, 11, 0.2);
+}
+
+.pd-payment-status.pending {
+  color: #fcd58c;
+  background: rgba(245, 158, 11, 0.13);
+  border-color: rgba(245, 158, 11, 0.2);
+}
+
+.pd-payment-status.verified {
+  color: #86efac;
+  background: rgba(34, 197, 94, 0.13);
+  border-color: rgba(34, 197, 94, 0.2);
+}
+
+.pd-payment-status.rejected {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.13);
+  border-color: rgba(239, 68, 68, 0.2);
+}
+
+/* Bill amount */
+.pd-pay-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 17px;
+  padding-top: 17px;
+  border-top: 1px solid rgba(255, 255, 255, 0.13);
+  color: #dce9ff;
+}
+
+.pd-pay-total strong {
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+/* =========================================
+   PAY NOW BUTTON
+========================================= */
+
+.pd-pay-now-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 21px;
+  padding: 14px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 13px;
+  background: linear-gradient(110deg, #ffffff, #dbeafe);
+  color: #123b70;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.15px;
+  cursor: pointer;
+  box-shadow: 0 7px 20px rgba(0, 0, 0, 0.12);
+  transition: transform 0.25s ease, box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.pd-pay-now-btn:hover {
+  transform: translateY(-3px);
+  background: #ffffff;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
+}
+
+.pd-pay-now-btn:active {
+  transform: scale(0.98);
+}
+
+.pd-pay-now-btn:focus-visible,
+.pd-modal-submit:focus-visible,
+.pd-modal-close:focus-visible {
+  outline: 3px solid #60a5fa;
+  outline-offset: 3px;
+}
+
+/* =========================================
+   PAYMENT OVERLAY
+========================================= */
+
+.pd-payment-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow-y: auto;
+  background: rgba(5, 15, 35, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  animation: pd-payment-fade-in 0.25s ease;
+}
+
+/* =========================================
+   PAYMENT MODAL
+========================================= */
+
+.pd-payment-modal {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, 490px);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  padding: 34px 36px 30px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 26px;
+  background: linear-gradient(155deg, #ffffff 0%, #f5f8ff 100%);
+  color: #172b4d;
+  text-align: center;
+  box-shadow:
+    0 35px 100px rgba(0, 0, 0, 0.35),
+    0 8px 25px rgba(20, 60, 120, 0.12);
+  animation: pd-payment-scale-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Scrollbar */
+.pd-payment-modal::-webkit-scrollbar {
+  width: 5px;
+}
+
+.pd-payment-modal::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background: #cbd5e1;
+}
+
+/* Close button */
+.pd-modal-close {
+  position: absolute;
+  top: 17px;
+  right: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #e5eaf2;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 25px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.pd-modal-close:hover {
+  transform: rotate(90deg);
+  background: #e2e8f0;
+}
+
+/* Modal heading */
+.pd-modal-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 17px;
+  border: 1px solid #d6e6ff;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #eaf2ff, #dceaff);
+  color: #2563eb;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.1);
+}
+
+.pd-modal-eyebrow {
+  margin: 0 0 9px;
+  color: #3974c8;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 2px;
+}
+
+.pd-payment-modal h2 {
+  margin: 0;
+  color: #142b4e;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+}
+
+.pd-modal-token {
+  margin: 10px 0 22px;
+  color: #7b8ba2;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Amount highlight */
+.pd-modal-amount {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 19px;
+  border: 1px solid #dce8fa;
+  border-radius: 17px;
+  background: linear-gradient(135deg, #f4f8ff, #eaf2ff);
+}
+
+.pd-modal-amount span {
+  color: #72839d;
+  font-size: 12px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.pd-modal-amount strong {
+  color: #174b91;
+  font-size: 36px;
+  font-weight: 850;
+  letter-spacing: -1.2px;
+}
+
+/* QR code */
+.pd-modal-qr {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 25px auto 12px;
+  padding: 17px;
+  border: 1px solid #e4eaf3;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow:
+    0 12px 32px rgba(25, 55, 100, 0.09),
+    0 2px 6px rgba(25, 55, 100, 0.04);
+}
+
+.pd-modal-qr svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.pd-modal-instruction {
+  margin: 8px 0 12px;
+  color: #536780;
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.pd-modal-upi {
+  margin: 12px 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+.pd-modal-upi strong {
+  color: #243d60;
+  font-weight: 750;
+}
+
+/* Divider */
+.pd-modal-divider {
+  height: 1px;
+  margin: 23px 0;
+  background: linear-gradient(90deg, transparent, #d5deeb, transparent);
+}
+
+/* UTR input */
+.pd-payment-modal label {
+  display: block;
+  margin-bottom: 9px;
+  color: #2b405e;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.pd-payment-modal input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 49px;
+  padding: 13px 15px;
+  border: 1px solid #d5deeb;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #172b4d;
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pd-payment-modal input::placeholder {
+  color: #a1adbd;
+}
+
+.pd-payment-modal input:focus {
+  border-color: #4786e8;
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+}
+
+/* Submit button */
+.pd-modal-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 51px;
+  margin-top: 15px;
+  padding: 14px 18px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #2875df, #174b9e);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.2);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pd-modal-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 25px rgba(37, 99, 235, 0.3);
+}
+
+.pd-modal-submit:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.pd-modal-submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Messages */
+.pd-modal-disclaimer {
+  margin: 17px 0 0;
+  color: #8794a7;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.pd-payment-success {
+  color: #16834d;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.pd-payment-error {
+  color: #d14343;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Refresh button */
+.pd-payment-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 13px;
+  padding: 9px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #ffffff;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.pd-payment-refresh:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* =========================================
+   ANIMATIONS
+========================================= */
+
+@keyframes pd-payment-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pd-payment-scale-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 600px) {
+  .pd-payment-overlay {
+    align-items: center;
+    padding: 12px;
+  }
+
+  .pd-payment-modal {
+    width: 100%;
+    max-height: calc(100vh - 24px);
+    padding: 28px 19px 23px;
+    border-radius: 21px;
+  }
+
+  .pd-payment-modal h2 {
+    font-size: 22px;
+  }
+
+  .pd-modal-amount strong {
+    font-size: 32px;
+  }
+
+  .pd-modal-qr {
+    padding: 13px;
+  }
+
+  .pd-modal-qr svg {
+    width: 190px;
+    height: 190px;
+  }
+
+  .pd-single-bill {
+    padding: 17px;
+  }
+
+  .pd-pay-total strong {
+    font-size: 19px;
+  }
+}
+
+@media (max-width: 360px) {
+  .pd-payment-modal {
+    padding: 25px 15px 20px;
+  }
+
+  .pd-payment-modal h2 {
+    font-size: 20px;
+  }
+
+  .pd-modal-amount strong {
+    font-size: 29px;
+  }
+
+  .pd-modal-qr svg {
+    width: 170px;
+    height: 170px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-payment-overlay,
+  .pd-payment-modal,
+  .pd-single-bill,
+  .pd-pay-now-btn {
+    animation: none;
+    transition: none;
+  }
+}

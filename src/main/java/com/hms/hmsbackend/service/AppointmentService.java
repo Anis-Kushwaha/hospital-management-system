@@ -7,7 +7,6 @@ import com.hms.hmsbackend.entity.Patient;
 import com.hms.hmsbackend.repository.AppointmentRepository;
 import com.hms.hmsbackend.repository.DoctorRepository;
 import jakarta.transaction.Transactional;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -20,23 +19,28 @@ public class AppointmentService {
     private final ConsultationService consultationService;
     private final PatientService patientService;
     private final EmailService emailService;
+    private final BillingService billingService;
 
-    public AppointmentService(AppointmentRepository appointmentRepository, DoctorRepository doctorRepository, ConsultationService consultationService, PatientService patientService, EmailService emailService) {
+    public AppointmentService(AppointmentRepository appointmentRepository, DoctorRepository doctorRepository, ConsultationService consultationService, PatientService patientService, EmailService emailService, BillingService billingService) {
         this.appointmentRepository = appointmentRepository;
         this.doctorRepository = doctorRepository;
         this.consultationService = consultationService;
         this.patientService = patientService;
         this.emailService = emailService;
+        this.billingService = billingService;
     }
+
 
     @Transactional
     public Appointment saveAppointment(Appointment appointment) {
 
-        // Find or create the patient account.
-        Patient patient = patientService.getOrCreatePatient(appointment);
+        // Always create a NEW patient account for this booking.
+        Patient patient =
+                patientService.createPatientForAppointment(appointment);
 
-        // Connect the patient with this appointment.
+        // Link this appointment to its newly created patient.
         appointment.setPatient(patient);
+
         long appointmentCount =
                 appointmentRepository.countByDate(appointment.getDate());
 
@@ -51,16 +55,23 @@ public class AppointmentService {
         );
 
         appointment.setToken(token);
-        // Save appointment first.
-        Appointment savedAppointment = appointmentRepository.save(appointment);
 
-        // Generate patient login password.
+        // Save appointment once.
+        Appointment savedAppointment = appointmentRepository.save(appointment);
+        billingService.createDraftBill(savedAppointment);
+
+        // Generate and send credentials for this patient account.
         String password = patientService.generateLoginPassword(patient);
 
-        // Send login credentials to patient.
-        emailService.sendPatientCredentials(patient, appointment,password);
-        return appointmentRepository.save(appointment);
+        emailService.sendPatientCredentials(
+                patient,
+                savedAppointment,
+                password
+        );
+
+        return savedAppointment;
     }
+
 
     public List<Appointment> getAllAppointments() {
         return appointmentRepository.findAll();
@@ -86,9 +97,86 @@ public class AppointmentService {
         // Preserve the existing consultation record and its data.
         appointment.setDoctor(null);
         appointment.setStatus(AppointmentStatus.WAITING);
-        return appointmentRepository.save(appointment);
+        Appointment savedAppointment = appointmentRepository.save(appointment);
+
+        billingService.syncConsultationFee(savedAppointment);
+
+        return savedAppointment;
     }
 
+    @Transactional
+    public Appointment cancelAppointment(Long appointmentId) {
+
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .orElseThrow(() ->
+                        new RuntimeException("Appointment not found"));
+
+        if (appointment.getStatus() == AppointmentStatus.COMPLETED) {
+            throw new RuntimeException(
+                    "Completed appointment cannot be cancelled");
+        }
+
+        if (appointment.getStatus() == AppointmentStatus.IN_CONSULTATION) {
+            throw new RuntimeException(
+                    "An active consultation cannot be cancelled");
+        }
+
+        if (appointment.getStatus() == AppointmentStatus.CANCELLED) {
+            throw new RuntimeException(
+                    "Appointment is already cancelled");
+        }
+
+        appointment.setDoctor(null);
+        appointment.setStatus(AppointmentStatus.CANCELLED);
+
+        Appointment savedAppointment = appointmentRepository.save(appointment);
+
+        billingService.syncConsultationFee(savedAppointment);
+
+        return savedAppointment;    }
+
+    @Transactional
+    public Appointment rescheduleAppointment(
+            Long appointmentId,
+            String newDate,
+            String newSlot
+    ) {
+
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .orElseThrow(() ->
+                        new RuntimeException("Appointment not found"));
+
+        if (appointment.getStatus() == AppointmentStatus.COMPLETED) {
+            throw new RuntimeException(
+                    "Completed appointment cannot be rescheduled");
+        }
+
+        if (appointment.getStatus() == AppointmentStatus.IN_CONSULTATION) {
+            throw new RuntimeException(
+                    "An active consultation cannot be rescheduled");
+        }
+
+        if (appointment.getDate().equals(newDate)
+                && appointment.getSlot().equals(newSlot)) {
+            throw new RuntimeException(
+                    "New date and time must be different");
+        }
+
+        // Remove the previous doctor assignment.
+        appointment.setDoctor(null);
+
+        // Update appointment schedule.
+        appointment.setDate(newDate);
+        appointment.setSlot(newSlot);
+
+        appointment.setStatus(AppointmentStatus.RESCHEDULED);
+
+        Appointment savedAppointment = appointmentRepository.save(appointment);
+
+        billingService.syncConsultationFee(savedAppointment);
+
+        return savedAppointment;
+    }
 
     @Transactional
     public Appointment assignDoctor(Long appointmentId, Long doctorId) {
@@ -127,7 +215,11 @@ public class AppointmentService {
         appointment.setDoctor(doctor);
         appointment.setStatus(AppointmentStatus.DOCTOR_ASSIGNED);
 
-        return appointmentRepository.save(appointment);
+        Appointment savedAppointment = appointmentRepository.save(appointment);
+
+        billingService.syncConsultationFee(savedAppointment);
+
+        return savedAppointment;
     }
 
     @Transactional
@@ -150,7 +242,11 @@ public class AppointmentService {
         appointment.setDoctor(null);
         appointment.setStatus(AppointmentStatus.WAITING);
 
-        return appointmentRepository.save(appointment);
+        Appointment savedAppointment = appointmentRepository.save(appointment);
+
+        billingService.syncConsultationFee(savedAppointment);
+
+        return savedAppointment;
     }
 
     public List<Appointment> getAppointmentsByDoctorId(Long doctorId) {
@@ -210,6 +306,8 @@ public class AppointmentService {
 
             // Both operations are inside the same transaction.
             consultationService.completeConsultation(appointmentId);
+
+            billingService.finalizeBill(appointmentId);
 
             return savedAppointment;
         }

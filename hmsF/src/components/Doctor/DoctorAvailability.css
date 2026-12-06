@@ -1,0 +1,144 @@
+.doctor-availability-card {
+    background: #fff;
+    padding: 22px;
+    border-radius: 14px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+    margin-bottom: 20px;
+}
+
+.availability-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.availability-heading h3 {
+    margin: 0 0 6px;
+    color: #172554;
+    font-size: 18px;
+}
+
+.availability-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.availability-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.availability-badge.online {
+    color: #15803d;
+    background: #dcfce7;
+}
+
+.availability-badge.offline {
+    color: #b91c1c;
+    background: #fee2e2;
+}
+
+.availability-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.availability-details div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.availability-details span {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.availability-details strong {
+    color: #1e293b;
+    font-size: 14px;
+}
+
+.request-pending_offline {
+    color: #b45309 !important;
+}
+
+.request-rejected {
+    color: #dc2626 !important;
+}
+
+.request-offline {
+    color: #dc2626 !important;
+}
+
+.request-none {
+    color: #64748b !important;
+}
+
+.request-offline-btn {
+    width: 100%;
+    padding: 11px 16px;
+    background: #dc2626;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.request-offline-btn:hover {
+    background: #b91c1c;
+}
+
+.request-offline-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.availability-info {
+    margin: 10px 0 0;
+    padding: 11px;
+    background: #f1f5f9;
+    color: #475569;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.availability-message {
+    margin: 12px 0 0;
+    color: #2563eb;
+    font-size: 13px;
+}
+
+@media (max-width: 500px) {
+    .availability-heading {
+        flex-direction: column;
+    }
+
+    .availability-details {
+        grid-template-columns: 1fr;
+    }
+}
+
+.request-online-btn {
+    width: 100%;
+    padding: 11px 16px;
+    background: #16a34a;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.request-online-btn:hover {
+    background: #15803d;
+}

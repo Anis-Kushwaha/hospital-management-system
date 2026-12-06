@@ -18,11 +18,13 @@ public class ConsultationService {
 
     private ConsultationRepository consultationRepository;
     private AppointmentRepository appointmentRepository;
+    private final BillingService billingService;
 
     ConsultationService(ConsultationRepository consultationRepository,
-                        AppointmentRepository appointmentRepository) {
+                        AppointmentRepository appointmentRepository, BillingService billingService) {
         this.consultationRepository = consultationRepository;
         this.appointmentRepository = appointmentRepository;
+        this.billingService = billingService;
     }
 
     @Transactional
@@ -193,7 +195,17 @@ public class ConsultationService {
                 consultation.addPrescription(prescription);
             }
         }
-        return consultationRepository.save(consultation);
+        Consultation savedConsultation =
+                consultationRepository.save(consultation);
+
+        List<String> testNames = savedConsultation.getTests()
+                .stream()
+                .map(ConsultationTest::getTestName)
+                .toList();
+
+        billingService.syncTestCharges(appointment, testNames);
+
+        return savedConsultation;
     }
 
     @Transactional(readOnly = true)

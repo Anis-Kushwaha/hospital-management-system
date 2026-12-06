@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { apiFetch } from "../../utils/api";
 
 const AdminAppointments = () => {
   const [appointments, setAppointments] = useState([]);
@@ -9,6 +10,12 @@ const AdminAppointments = () => {
   const [assigningDoctorId, setAssigningDoctorId] = useState(null);
   const [openStatusMenu, setOpenStatusMenu] = useState(null);
   const [updatingId, setUpdatingId] = useState(null);
+
+  const [rescheduleAppointment, setRescheduleAppointment] = useState(null);
+  const [newDate, setNewDate] = useState("");
+  const [newSlot, setNewSlot] = useState("");
+  const [actionLoading, setActionLoading] = useState(false);
+  const [actionError, setActionError] = useState("");
 
   const [menuPosition, setMenuPosition] = useState({
     top: 0,
@@ -26,7 +33,7 @@ const AdminAppointments = () => {
 
   const fetchDoctors = async () => {
     try {
-      const response = await fetch("http://localhost:8080/api/admin/doctors");
+      const response = await apiFetch("/admin/doctors");
 
       if (!response.ok) {
         throw new Error("Failed to fetch doctors");
@@ -45,9 +52,7 @@ const AdminAppointments = () => {
 
   const fetchAppointments = async () => {
     try {
-      const response = await fetch(
-        "http://localhost:8080/api/appointments/admin",
-      );
+      const response = await apiFetch("/appointments/admin");
 
       if (!response.ok) {
         throw new Error("Failed to fetch appointments");
@@ -70,8 +75,8 @@ const AdminAppointments = () => {
     try {
       setUpdatingId(id);
 
-      const response = await fetch(
-        `http://localhost:8080/api/appointments/admin/${id}/status?status=${newStatus}`,
+      const response = await apiFetch(
+        `/appointments/admin/${id}/status?status=${newStatus}`,
         {
           method: "PUT",
         },
@@ -96,6 +101,125 @@ const AdminAppointments = () => {
       alert(error.message || "Unable to update appointment status.");
     } finally {
       setUpdatingId(null);
+    }
+  };
+
+  // =========================
+  // CANCEL APPOINTMENT
+  // =========================
+
+  const handleCancelAppointment = async (appointment) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to cancel appointment ${appointment.token || `#${appointment.id}`}?`,
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setActionLoading(true);
+      setActionError("");
+
+      const response = await apiFetch(
+        `/appointments/admin/${appointment.id}/cancel`,
+        { method: "PUT" },
+      );
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || "Failed to cancel appointment");
+      }
+
+      const updatedAppointment = await response.json();
+
+      setAppointments((previousAppointments) =>
+        previousAppointments.map((item) =>
+          item.id === appointment.id ? updatedAppointment : item,
+        ),
+      );
+      setOpenStatusMenu(null);
+    } catch (error) {
+      console.error("Appointment cancellation failed:", error);
+      alert(error.message || "Unable to cancel appointment.");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  // =========================
+  // RESCHEDULE APPOINTMENT
+  // =========================
+
+  const openRescheduleModal = (appointment) => {
+    setActionError("");
+    setNewDate(appointment.date || "");
+    setNewSlot(appointment.slot || "");
+    setRescheduleAppointment(appointment);
+  };
+
+  const closeRescheduleModal = () => {
+    if (actionLoading) return;
+    setRescheduleAppointment(null);
+    setNewDate("");
+    setNewSlot("");
+    setActionError("");
+  };
+
+  const handleRescheduleAppointment = async (event) => {
+    event.preventDefault();
+
+    if (!rescheduleAppointment) return;
+
+    if (!newDate || !newSlot.trim()) {
+      setActionError("Please enter both the new date and time slot.");
+      return;
+    }
+
+    if (
+      newDate === rescheduleAppointment.date &&
+      newSlot.trim() === rescheduleAppointment.slot
+    ) {
+      setActionError("Choose a different date or time slot.");
+      return;
+    }
+
+    try {
+      setActionLoading(true);
+      setActionError("");
+
+      const response = await apiFetch(
+        `/appointments/admin/${rescheduleAppointment.id}/reschedule`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            date: newDate,
+            slot: newSlot.trim(),
+          }),
+        },
+      );
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || "Failed to reschedule appointment");
+      }
+
+      const updatedAppointment = await response.json();
+
+      setAppointments((previousAppointments) =>
+        previousAppointments.map((item) =>
+          item.id === rescheduleAppointment.id ? updatedAppointment : item,
+        ),
+      );
+
+      setRescheduleAppointment(null);
+      setNewDate("");
+      setNewSlot("");
+      setActionError("");
+    } catch (error) {
+      console.error("Appointment rescheduling failed:", error);
+      setActionError(error.message || "Unable to reschedule appointment.");
+    } finally {
+      setActionLoading(false);
     }
   };
 
@@ -132,6 +256,9 @@ const AdminAppointments = () => {
       case "DOCTOR_ASSIGNED":
         return "status doctor-assigned";
 
+      case "IN_CONSULTATION":
+        return "status in-consultation";
+
       case "COMPLETED":
         return "status completed";
 
@@ -158,6 +285,9 @@ const AdminAppointments = () => {
       case "DOCTOR_ASSIGNED":
         return "Doctor Assigned";
 
+      case "IN_CONSULTATION":
+        return "In Consultation";
+
       case "COMPLETED":
         return "Completed";
 
@@ -179,7 +309,10 @@ const AdminAppointments = () => {
   const renderStatusActions = (appointment) => {
     const isOpen = openStatusMenu === appointment.id;
     const isUpdating = updatingId === appointment.id;
-    const isCompleted = appointment.status === "COMPLETED";
+    const isLocked =
+      appointment.status === "COMPLETED" ||
+      appointment.status === "IN_CONSULTATION" ||
+      appointment.status === "CANCELLED";
 
     return (
       <div className="status-action-wrapper">
@@ -189,19 +322,15 @@ const AdminAppointments = () => {
 
         <button
           className="status-change-btn"
-          disabled={isUpdating || isCompleted}
+          disabled={isUpdating || isLocked}
           onClick={(event) => toggleStatusMenu(event, appointment.id)}
         >
-          {isCompleted
-            ? "Cannot Chnage"
-            : isUpdating
-              ? "Updating..."
-              : "Change"}
+          {isLocked ? "Locked" : isUpdating ? "Updating..." : "Change"}
         </button>
 
         {isOpen &&
           !isUpdating &&
-          !isCompleted &&
+          !isLocked &&
           createPortal(
             <div
               className="status-menu"
@@ -216,37 +345,7 @@ const AdminAppointments = () => {
                   onClick={() => updateStatus(appointment.id, "WAITING")}
                 >
                   <span>🕒</span>
-                  Waiting
-                </button>
-              )}
-
-              {appointment.status !== "RESCHEDULED" && (
-                <button
-                  className="status-option reschedule-option"
-                  onClick={() => updateStatus(appointment.id, "RESCHEDULED")}
-                >
-                  <span>📅</span>
-                  Reschedule
-                </button>
-              )}
-
-              {appointment.status !== "COMPLETED" && (
-                <button
-                  className="status-option complete-option"
-                  onClick={() => updateStatus(appointment.id, "COMPLETED")}
-                >
-                  <span>✓</span>
-                  Complete
-                </button>
-              )}
-
-              {appointment.status !== "CANCELLED" && (
-                <button
-                  className="status-option cancel-option"
-                  onClick={() => updateStatus(appointment.id, "CANCELLED")}
-                >
-                  <span>✕</span>
-                  Cancel
+                  Move to Waiting
                 </button>
               )}
             </div>,
@@ -275,11 +374,9 @@ const AdminAppointments = () => {
     try {
       setAssigningDoctorId(appointmentId);
 
-      const response = await fetch(
-        `http://localhost:8080/api/appointments/admin/${appointmentId}/assign-doctor/${doctorId}`,
-        {
-          method: "PUT",
-        },
+      const response = await apiFetch(
+        `/appointments/admin/${appointmentId}/assign-doctor/${doctorId}`,
+        { method: "PUT" },
       );
 
       if (!response.ok) {
@@ -306,11 +403,9 @@ const AdminAppointments = () => {
     try {
       setAssigningDoctorId(appointmentId);
 
-      const response = await fetch(
-        `http://localhost:8080/api/appointments/admin/${appointmentId}/remove-doctor`,
-        {
-          method: "PUT",
-        },
+      const response = await apiFetch(
+        `/appointments/admin/${appointmentId}/remove-doctor`,
+        { method: "PUT" },
       );
 
       if (!response.ok) {
@@ -367,19 +462,20 @@ const AdminAppointments = () => {
               <tr>
                 <th>ID</th>
                 <th>Token</th>
-                <th>Patient</th>
+                <th>Patient / Email / Phone</th>
                 <th>Department</th>
                 <th>Date</th>
                 <th>Time</th>
                 <th>Status</th>
                 <th>Assigned Doctor</th>
+                <th>Actions</th>
               </tr>
             </thead>
 
             <tbody>
               {appointments.length === 0 ? (
                 <tr>
-                  <td colSpan="8" className="no-data">
+                  <td colSpan="9" className="no-data">
                     No appointments found
                   </td>
                 </tr>
@@ -398,7 +494,24 @@ const AdminAppointments = () => {
                       <span className="token">{appointment.token}</span>
                     </td>
 
-                    <td>{appointment.name}</td>
+                    <td>
+                      <div
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: "4px",
+                          minWidth: "180px",
+                        }}
+                      >
+                        <strong>{appointment.name || "N/A"}</strong>
+                        <span style={{ fontSize: "12px", color: "#64748b" }}>
+                          {appointment.email || "Email not available"}
+                        </span>
+                        <span style={{ fontSize: "12px", color: "#64748b" }}>
+                          {appointment.phone || "Phone not available"}
+                        </span>
+                      </div>
+                    </td>
                     <td>{appointment.department}</td>
                     <td>{appointment.date}</td>
                     <td>{appointment.slot}</td>
@@ -406,7 +519,9 @@ const AdminAppointments = () => {
                     <td>{renderStatusActions(appointment)}</td>
 
                     <td>
-                      {appointment.status === "COMPLETED" ? (
+                      {["COMPLETED", "IN_CONSULTATION", "CANCELLED"].includes(
+                        appointment.status,
+                      ) ? (
                         <div className="completed-doctor">
                           {appointment.doctor?.name || "N/A"}
                         </div>
@@ -443,6 +558,45 @@ const AdminAppointments = () => {
                         </select>
                       )}
                     </td>
+
+                    <td>
+                      <div className="appointment-row-actions">
+                        {![
+                          "COMPLETED",
+                          "IN_CONSULTATION",
+                          "CANCELLED",
+                        ].includes(appointment.status) ? (
+                          <>
+                            <button
+                              type="button"
+                              className="appointment-action-btn reschedule-action-btn"
+                              disabled={
+                                actionLoading ||
+                                assigningDoctorId === appointment.id
+                              }
+                              onClick={() => openRescheduleModal(appointment)}
+                            >
+                              Reschedule
+                            </button>
+                            <button
+                              type="button"
+                              className="appointment-action-btn cancel-action-btn"
+                              disabled={
+                                actionLoading ||
+                                assigningDoctorId === appointment.id
+                              }
+                              onClick={() =>
+                                handleCancelAppointment(appointment)
+                              }
+                            >
+                              Cancel
+                            </button>
+                          </>
+                        ) : (
+                          <span className="action-unavailable">No actions</span>
+                        )}
+                      </div>
+                    </td>
                   </tr>
                 ))
               )}
@@ -450,6 +604,79 @@ const AdminAppointments = () => {
           </table>
         </div>
       </div>
+
+      {rescheduleAppointment && (
+        <div
+          className="reschedule-modal-overlay"
+          onClick={closeRescheduleModal}
+        >
+          <div
+            className="reschedule-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reschedule-modal-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h3 id="reschedule-modal-title">Reschedule Appointment</h3>
+            <p>
+              Update the date and time for{" "}
+              <strong>
+                {rescheduleAppointment.token || `#${rescheduleAppointment.id}`}
+              </strong>
+              .
+            </p>
+
+            <form onSubmit={handleRescheduleAppointment}>
+              <label htmlFor="reschedule-date">New date</label>
+              <input
+                id="reschedule-date"
+                type="date"
+                value={newDate}
+                min={(() => {
+                  const today = new Date();
+                  today.setMinutes(
+                    today.getMinutes() - today.getTimezoneOffset(),
+                  );
+                  return today.toISOString().split("T")[0];
+                })()}
+                onChange={(event) => setNewDate(event.target.value)}
+                required
+              />
+
+              <label htmlFor="reschedule-slot">New time slot</label>
+              <input
+                id="reschedule-slot"
+                type="text"
+                value={newSlot}
+                onChange={(event) => setNewSlot(event.target.value)}
+                placeholder="e.g. 10:00 AM - 10:30 AM"
+                maxLength={100}
+                required
+              />
+
+              {actionError && <p className="reschedule-error">{actionError}</p>}
+
+              <div className="reschedule-modal-actions">
+                <button
+                  type="button"
+                  className="reschedule-close-btn"
+                  onClick={closeRescheduleModal}
+                  disabled={actionLoading}
+                >
+                  Close
+                </button>
+                <button
+                  type="submit"
+                  className="reschedule-save-btn"
+                  disabled={actionLoading}
+                >
+                  {actionLoading ? "Saving..." : "Save Changes"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -1,3 +1,4 @@
+
 package com.hms.hmsbackend.service;
 
 import com.hms.hmsbackend.dto.PatientLoginRequest;
@@ -9,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class PatientAuthService {
@@ -23,7 +25,13 @@ public class PatientAuthService {
 
         String email = request.getEmail().trim().toLowerCase();
 
-        Patient patient = patientRepository.findByEmail(email)
+        List<Patient> patients =
+                patientRepository.findAllByEmailIgnoreCase(email);
+
+        Patient patient = patients.stream()
+                .filter(p -> p.getPassword() != null
+                        && p.getPassword().equals(request.getPassword()))
+                .findFirst()
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.UNAUTHORIZED,
                         "Invalid email or password"
@@ -45,14 +53,6 @@ public class PatientAuthService {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
                     "Patient access has expired"
-            );
-        }
-
-        // Plain-text comparison for the current prototype.
-        if (!patient.getPassword().equals(request.getPassword())) {
-            throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED,
-                    "Invalid email or password"
             );
         }
 

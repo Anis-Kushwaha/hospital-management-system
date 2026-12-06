@@ -1,3 +1,4 @@
+
 package com.hms.hmsbackend.controller;
 
 import com.hms.hmsbackend.entity.Doctor;
@@ -31,8 +32,21 @@ public class AdminDoctorController {
 
     @GetMapping
     public ResponseEntity<List<Doctor>> getAllDoctors() {
-        List<Doctor> doctors = doctorService.getAllDoctors();
-        return ResponseEntity.ok(doctors);
+        return ResponseEntity.ok(doctorService.getAllDoctors());
     }
 
+    @PutMapping("/{doctorId}/availability-request")
+    public ResponseEntity<?> reviewAvailabilityRequest(
+            @PathVariable Long doctorId,
+            @RequestParam boolean approve) {
+        try {
+            Doctor updatedDoctor =
+                    doctorService.reviewAvailabilityRequest(doctorId, approve);
+
+            return ResponseEntity.ok(updatedDoctor);
+
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
 }

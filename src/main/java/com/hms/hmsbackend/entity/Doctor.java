@@ -29,6 +29,8 @@ public class Doctor {
     private String specialization;
     private String phone;
     private boolean active = true;
+    @Column(nullable = false)
+    private String availabilityRequest = "NONE";
 
     public Long getId() {
         return id;
@@ -92,5 +94,13 @@ public class Doctor {
 
     public void setActive(boolean active) {
         this.active = active;
+    }
+
+    public String getAvailabilityRequest() {
+        return availabilityRequest;
+    }
+
+    public void setAvailabilityRequest(String availabilityRequest) {
+        this.availabilityRequest = availabilityRequest;
     }
 }

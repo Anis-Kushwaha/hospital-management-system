@@ -240,28 +240,28 @@
 }
 
 .status-menu .status-option {
-  gap: 6px;
+    gap: 6px;
 
-  padding: 8px 12px;
+    padding: 8px 12px;
 
-  border: none;
-  border-radius: 8px;
+    border: none;
+    border-radius: 8px;
 
-  background: transparent;
-  color: #475569;
+    background: transparent;
+    color: #475569;
 
-  font-weight: 600;
+    font-weight: 600;
 
 
 
-  transition:
-    background 0.7s ease,
-    color 0.7s ease,
-    transform 0.7s ease;
+    transition:
+        background 0.7s ease,
+        color 0.7s ease,
+        transform 0.7s ease;
 }
 
 .status-menu .status-option:hover {
-  transform: translateY(-1px);
+    transform: translateY(-1px);
 }
 
 .status-menu .complete-action {
@@ -273,41 +273,244 @@
 }
 
 .appointments-header {
-  opacity: 0;
-  animation: appointmentHeaderFade 0.7s ease forwards;
+    opacity: 0;
+    animation: appointmentHeaderFade 0.7s ease forwards;
 }
 
 .appointments-card {
-  opacity: 0;
-  animation: appointmentHeaderFade 0.8s ease 0.15s forwards;
+    opacity: 0;
+    animation: appointmentHeaderFade 0.8s ease 0.15s forwards;
 }
 
 @keyframes appointmentHeaderFade {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
 
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .appointment-row {
-  opacity: 0;
-  transform: translateY(10px);
-  animation: appointmentFadeUp 1s ease forwards;
+    opacity: 0;
+    transform: translateY(10px);
+    animation: appointmentFadeUp 1s ease forwards;
 }
 
 @keyframes appointmentFadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
 
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.appointment-action-buttons {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.reschedule-btn,
+.cancel-btn {
+    padding: 8px 11px;
+    border: none;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.reschedule-btn {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.cancel-btn {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.reschedule-btn:hover {
+    background: #bfdbfe;
+}
+
+.cancel-btn:hover {
+    background: #fecaca;
+}
+
+.reschedule-btn:disabled,
+.cancel-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.action-disabled {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.reschedule-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 23, 42, 0.55);
+}
+
+.reschedule-modal {
+    width: 100%;
+    max-width: 430px;
+    padding: 25px;
+    border-radius: 14px;
+    background: white;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+}
+
+.reschedule-modal h2 {
+    margin: 0 0 18px;
+    color: #172554;
+}
+
+.reschedule-modal p {
+    margin: 8px 0;
+    color: #475569;
+    font-size: 14px;
+}
+
+.reschedule-modal form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.reschedule-modal label {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.reschedule-modal input {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    outline: none;
+}
+
+.reschedule-modal input:focus {
+    border-color: #2563eb;
+}
+
+.reschedule-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.reschedule-modal-actions button {
+    padding: 10px 14px;
+    border: none;
+    border-radius: 7px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.modal-close-btn {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.modal-submit-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.reschedule-error {
+    color: #dc2626 !important;
+    font-size: 13px;
+}
+
+/* Action buttons container */
+.appointment-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Common button styling */
+.appointment-action-btn {
+    padding: 8px 13px;
+    border: none;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* Reschedule button */
+.reschedule-action-btn {
+    background: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+}
+
+.reschedule-action-btn:hover {
+    background: #0284c7;
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 3px 8px rgba(2, 132, 199, 0.2);
+}
+
+/* Cancel button */
+.cancel-action-btn {
+    background: #fee2e2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+}
+
+.cancel-action-btn:hover {
+    background: #dc2626;
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 3px 8px rgba(220, 38, 38, 0.2);
+}
+
+/* Disabled state */
+.appointment-action-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Unavailable actions */
+.action-unavailable {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+    .appointment-row-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .appointment-action-btn {
+        width: 100%;
+    }
 }

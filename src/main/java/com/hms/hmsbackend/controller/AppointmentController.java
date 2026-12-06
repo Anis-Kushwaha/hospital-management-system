@@ -3,6 +3,8 @@ package com.hms.hmsbackend.controller;
 import com.hms.hmsbackend.entity.Appointment;
 import com.hms.hmsbackend.entity.AppointmentStatus;
 import com.hms.hmsbackend.service.AppointmentService;
+import com.hms.hmsbackend.dto.RescheduleAppointmentRequest;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -59,6 +61,42 @@ public class AppointmentController {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
+
+
+    @PutMapping("/admin/{appointmentId}/cancel")
+    public ResponseEntity<?> cancelAppointment(
+            @PathVariable Long appointmentId) {
+
+        try {
+            Appointment updated =
+                    appointmentService.cancelAppointment(appointmentId);
+
+            return ResponseEntity.ok(updated);
+
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @PutMapping("/admin/{appointmentId}/reschedule")
+    public ResponseEntity<?> rescheduleAppointment(
+            @PathVariable Long appointmentId,
+            @Valid @RequestBody RescheduleAppointmentRequest request) {
+
+        try {
+            Appointment updated = appointmentService.rescheduleAppointment(
+                    appointmentId,
+                    request.getDate(),
+                    request.getSlot()
+            );
+
+            return ResponseEntity.ok(updated);
+
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
 
 //    @PutMapping("/admin/{appointmentId}/assign-doctor/{doctorId}")
 //    public ResponseEntity<?> patientCunsultation (@PathVariable Long appointmentId, @PathVariable Long doctorId) {

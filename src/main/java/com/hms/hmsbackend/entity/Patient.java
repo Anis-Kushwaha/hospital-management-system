@@ -6,9 +6,7 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table( name = "patients",
-        uniqueConstraints = {
-                @UniqueConstraint(columnNames = "email") })
+@Table( name = "patients")
 public class Patient {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

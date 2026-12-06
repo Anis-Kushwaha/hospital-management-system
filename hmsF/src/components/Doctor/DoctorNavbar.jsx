@@ -1,7 +1,7 @@
 import {FiBell, FiLogOut} from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 
-function DoctorNavbar({VitalLine, isAvailable, setIsAvailable, NOTIFICATIONS, unreadNotifications, showNotifications, setShowNotifications, notifRef, DOCTOR, showToast}){
+function DoctorNavbar({VitalLine, NOTIFICATIONS, unreadNotifications, showNotifications, setShowNotifications, notifRef, DOCTOR, showToast}){
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -21,14 +21,6 @@ function DoctorNavbar({VitalLine, isAvailable, setIsAvailable, NOTIFICATIONS, un
         </div>
  
         <div className="dd-navbar__actions">
-          <button
-            className={`avail-toggle ${isAvailable ? "avail-toggle--on" : "avail-toggle--off"}`}
-            onClick={() => setIsAvailable((v) => !v)}
-            title="Toggle availability"
-          >
-            <span className="avail-toggle__dot" />
-            {isAvailable ? "Available" : "Offline"}
-          </button>
  
           <div className="dd-notif" ref={notifRef}>
             <button
