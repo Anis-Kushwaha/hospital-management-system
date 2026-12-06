@@ -65,8 +65,6 @@ function PaymentCard({ PATIENT, APPOINTMENTS = [] }) {
 
             if (paymentResponse.ok) {
               payment = await paymentResponse.json();
-            } else if (paymentResponse.status !== 404) {
-              throw new Error("Unable to load payment status.");
             }
 
             return { ...bill, payment };
