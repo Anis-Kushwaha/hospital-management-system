@@ -108,8 +108,8 @@ function AdminPayments() {
     setSuccess("");
 
     try {
-      const response = await fetch(
-        `${API_URL}/admin/payments/${paymentId}/${action}`,
+      const response = await apiFetch(
+        `/admin/payments/${paymentId}/${action}`,
         {
           method: "PUT",
           headers: {
