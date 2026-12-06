@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { API_URL } from "../../utils/api";
+import { apiFetch } from "../../utils/api";
 
 const AddDoctor = () => {
   const [doctor, setDoctor] = useState({
@@ -28,7 +28,7 @@ const AddDoctor = () => {
     setMessage("");
 
     try {
-      const response = await fetch(`${API_URL}/admin/doctors`, {
+      const response = await apiFetch("/admin/doctors", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
