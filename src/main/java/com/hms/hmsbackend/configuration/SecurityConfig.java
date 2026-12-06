@@ -57,34 +57,24 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
 
                 .authorizeHttpRequests(auth -> auth
-
-                        // Allow CORS preflight requests
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-
-                        // Public login endpoints
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/patients/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/appointments").permitAll()
 
-                        // Public appointment booking
-                        .requestMatchers(
-                                HttpMethod.POST,
-                                "/api/appointments"
-                        ).permitAll()
-
-                        // Admin endpoints
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/appointments/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/appointments/admin").hasRole("ADMIN")
                         .requestMatchers("/api/patient/bills/admin").hasRole("ADMIN")
 
-                        // Doctor endpoints
                         .requestMatchers("/api/doctors/**").hasRole("DOCTOR")
-
-                        // Patient endpoints
                         .requestMatchers("/api/patients/**").hasRole("PATIENT")
+
+                        // Allow payment endpoints for the college demo
+                        .requestMatchers("/api/patient/payments/**").permitAll()
+
                         .requestMatchers("/api/patient/**").hasRole("PATIENT")
 
-                        // Block endpoints not explicitly configured
                         .anyRequest().denyAll()
                 )
 
