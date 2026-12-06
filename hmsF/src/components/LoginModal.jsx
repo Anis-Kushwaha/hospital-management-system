@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
+import { API_URL } from "../utils/api";
 
 // Temporary admin authentication
 const users = {
@@ -64,19 +65,16 @@ function LoginModal({ isOpen, role, onClose }) {
     // DOCTOR LOGIN
     if (role === "doctor") {
       try {
-        const response = await fetch(
-          "http://localhost:8080/api/auth/doctor/login",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              email: data.email,
-              password: data.password,
-            }),
+        const response = await fetch(`${API_URL}/auth/doctor/login`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
           },
-        );
+          body: JSON.stringify({
+            email: data.email,
+            password: data.password,
+          }),
+        });
 
         const result = await response.json();
 
@@ -108,19 +106,16 @@ function LoginModal({ isOpen, role, onClose }) {
     // PATIENT LOGIN
     if (role === "patient") {
       try {
-        const response = await fetch(
-          "http://localhost:8080/api/patients/login",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              email: data.email,
-              password: data.password,
-            }),
+        const response = await fetch(`${API_URL}/patients/login`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
           },
-        );
+          body: JSON.stringify({
+            email: data.email,
+            password: data.password,
+          }),
+        });
 
         const result = await response.json();
 

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
+import { API_URL } from "../utils/api";
 
 function Appointment({ onClose }) {
   const [result, setResult] = useState(null);
@@ -31,7 +32,7 @@ function Appointment({ onClose }) {
     setServerError("");
 
     try {
-      const response = await fetch("http://localhost:8080/api/appointments", {
+      const response = await fetch(`${API_URL}/appointments`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

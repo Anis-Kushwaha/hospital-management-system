@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import "./AdminPatientHistory.css";
+import { API_URL } from "../../utils/api";
 
 const AdminPatientHistory = () => {
   const [email, setEmail] = useState("");
@@ -28,7 +29,7 @@ const AdminPatientHistory = () => {
 
     try {
       const response = await fetch(
-        `http://localhost:8080/api/admin/patients?email=${encodeURIComponent(searchEmail)}`,
+        `${API_URL}/admin/patients?email=${encodeURIComponent(searchEmail)}`,
       );
 
       if (!response.ok) {
